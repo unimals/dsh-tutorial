@@ -1,4 +1,4 @@
-[上一章](04-paper.md) · [目录](../README.md) · 05 / 05
+[上一章](04-paper.md) · [目录](../README.md) · 05 / 06 · [下一章](06-concurrency.md)
 
 # 带着问题读 TypeScript
 
@@ -76,7 +76,7 @@ git -C dsh grep -n -e '_refresh()' -e '_setEpoch(' -e 'async _reload(' -e 'async
 
 </details>
 
-## 结业练习 · 为 read 增加审计
+## 动手练习 · 为 read 增加审计
 
 产品希望记录“哪个工具被请求、是否成功”，且不保存文件正文。请判断以下情况应从哪里取数据。
 
@@ -88,4 +88,4 @@ git -C dsh grep -n -e '_refresh()' -e '_setEpoch(' -e 'async _reload(' -e 'async
 
 继续阅读 DSH 自带的 [Cordis 入门](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cordis-primer.zh.md)、[工具执行流水线](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/tool-execution-pipeline.zh.md)、[Session 子系统](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/session.zh.md) 和 [无需密钥的真实工具教程](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cordis-tutorial/07-into-the-harness.zh.md)。读完后，试着用文中的 `greet` 替换你脑中的 `read`，判断哪些插件、事件和日志字段可以保持不变。
 
-[返回目录](../README.md)
+[下一章 · 高并发下，Agent 该等谁？ →](06-concurrency.md)

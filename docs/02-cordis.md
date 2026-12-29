@@ -1,4 +1,4 @@
-[上一章](01-harness.md) · [目录](../README.md) · 02 / 05 · [下一章](03-turn.md)
+[上一章](01-harness.md) · [目录](../README.md) · 02 / 06 · [下一章](03-turn.md)
 
 # 用两种语言拆开 Cordis
 

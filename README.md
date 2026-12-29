@@ -45,8 +45,25 @@ java examples/java/ReadDemo.java
 | [03 · 跟一轮对话走两步](docs/03-turn.md) | 工具调用、策略和 Session 如何协作？ | 12 分钟 |
 | [04 · 论文里的时空可组合性](docs/04-paper.md) | 能撤销什么？什么条件下可以独立卸载？ | 15 分钟 |
 | [05 · 带着问题读 TypeScript](docs/05-source.md) | 如何从配置查到具体实现，验证自己的判断？ | 20 分钟 |
+| [06 · 高并发下，Agent 该等谁？](docs/06-concurrency.md) | 怎样同时做到会话有序、工具并行和过载保护？ | 25 分钟 |
 
 时间有限时，先跑一个例子，再看第 05 章的“为什么找不到 read”。每章都有能在本地验证的问题和参考答案。
+
+## 并发实验
+
+同一批工具中，B、C 先于 A 完成，为什么历史里仍然是 A、B、C？先跑时序实验，再试 1000 个模拟请求。两种语言任选一种即可。下面的 8 表示消费者数，可换成 1 或 32。结果只反映本机模拟负载。
+
+```sh
+# Python 3.10+
+python3 examples/concurrency/lab.py
+python3 examples/concurrency/load.py 1000 8
+
+# JDK 17+
+java examples/concurrency/ConcurrencyLab.java
+java examples/concurrency/Load.java 1000 8
+```
+
+[第 06 章](docs/06-concurrency.md) 按实验 11–15 对照收件箱、工具调度、取消与容量、429 重试和背压。每次可以花 10 分钟跟读源码、30 分钟动手、5 分钟记录自己的设计取舍。
 
 ## 对照源码
 
@@ -63,9 +80,10 @@ git submodule status
 
 ```sh
 python3 -m unittest discover -s examples/mini-cordis -v
+python3 -m unittest discover -s examples/concurrency -v
 python3 check.py
 ```
 
-第一条只运行 Python 测试。第二条需要 Python、JDK 和已初始化的 `dsh/`，会检查运行结果、文档链接与对应源码。所有命令均从教程根目录执行，子目录 README 中的命令按其说明执行。
+前两条只运行 Python 测试。最后一条需要 Python、JDK 和已初始化的 `dsh/`，会检查运行结果、文档链接与对应源码。所有命令均从教程根目录执行，子目录 README 中的命令按其说明执行。
 
 [开始第 01 章 →](docs/01-harness.md)

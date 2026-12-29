@@ -11,7 +11,7 @@ UPSTREAM = "https://github.com/deepseek-ai/deepseek-harness/"
 
 
 def run(*args: str) -> str:
-    return subprocess.run(args, cwd=ROOT, text=True, stdout=subprocess.PIPE, check=True).stdout
+    return subprocess.run(args, cwd=ROOT, text=True, stdout=subprocess.PIPE, check=True, timeout=60).stdout
 
 
 def check_links():
@@ -66,6 +66,41 @@ def check_examples():
     print("Python 与 Java 示例验证通过")
 
 
+def check_concurrency():
+    folder = "examples/concurrency"
+    run(sys.executable, "-B", "-m", "unittest", "discover", "-s", folder, "-v")
+    expected = [
+        "11 收件箱 A1+ B1+ B1- A1- A2+ A2-",
+        "12 完成 B C A W D",
+        "12 提交 A@0 B@0 C@0 W@1 D@1",
+        "13 清理中=拒绝 清理后=允许 子任务已取消=true",
+    ]
+    for command, lab, load in [
+        ([sys.executable, "-B"], "lab.py", "load.py"),
+        (["java"], "ConcurrencyLab.java", "Load.java"),
+    ]:
+        lines = run(*command, f"{folder}/{lab}").splitlines()
+        if lines[:-1] != expected:
+            sys.exit(f"{lab} 消息、工具或清理顺序异常 {lines}")
+        retry = re.fullmatch(r"14 重试 429 退避([0-9.]+)s 429 退避([0-9.]+)s 200", lines[-1])
+        if not retry or not (0.45 <= float(retry[1]) <= 0.55 and 0.9 <= float(retry[2]) <= 1.1):
+            sys.exit(f"{lab} 重试时序异常 {lines[-1]}")
+
+        # 时延和吞吐受机器负载影响，只检查边界和计数。
+        for workers in (1, 4):
+            output = run(*command, f"{folder}/{load}", "40", str(workers)).strip()
+            match = re.fullmatch(
+                r"完成=40 并发上限=([0-9]+) 峰值=([0-9]+) 入队等待次数=([0-9]+) "
+                r"吞吐=([0-9.]+)次/秒 P95=([0-9.]+)ms", output,
+            )
+            if not match or int(match[1]) != workers or not 1 <= int(match[2]) <= workers:
+                sys.exit(f"{load} 并发计数异常 {output}")
+            if int(match[3]) > 40 or float(match[4]) <= 0 or float(match[5]) <= 0:
+                sys.exit(f"{load} 统计异常 {output}")
+    print("两种语言的并发顺序、取消、重试和负载实验通过")
+
+
 if __name__ == "__main__":
     check_links()
     check_examples()
+    check_concurrency()
